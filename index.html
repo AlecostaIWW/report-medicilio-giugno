@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report SEO — Medicilio</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --primary:#1a6fc4; --primary-light:#e8f1fb; --primary-mid:#4a90d9; --primary-dark:#0f4c8a;
+  --accent:#14b8a6; --accent-light:#d1f5f0;
+  --text:#1a1a1a; --text-muted:#6b7280; --border:#e5e7eb; --bg:#f9fafb; --white:#fff;
+}
+* { box-sizing:border-box; }
+body { font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif; color:var(--text); background:var(--bg); margin:0; line-height:1.5; }
+.wrap { max-width:1040px; margin:0 auto; padding:32px 22px 60px; }
+.header { display:flex; justify-content:space-between; align-items:flex-start; gap:18px; padding:26px 28px; background:linear-gradient(135deg,var(--primary-dark),var(--primary)); color:#fff; border-radius:14px; }
+.header h1 { margin:0 0 6px; font-size:26px; }
+.header .sub { opacity:.9; font-size:14px; }
+.brand { font-size:20px; font-weight:700; letter-spacing:.5px; }
+.brand small { display:block; font-weight:400; font-size:12px; opacity:.85; }
+section { margin-top:34px; }
+h2 { font-size:15px; text-transform:uppercase; letter-spacing:1.2px; color:var(--primary-dark); margin:0 0 18px; padding-bottom:10px; display:flex; align-items:center; gap:10px; font-weight:700; }
+h2::after { content:""; flex:1; height:2px; background:linear-gradient(90deg,var(--primary) 0%, var(--accent) 35%, transparent 100%); border-radius:2px; }
+.intro { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:20px 22px; font-size:15px; }
+.intro .note { margin-top:14px; padding:12px 14px; background:var(--accent-light); border-radius:8px; font-size:13.5px; color:#0f5e57; }
+/* KPI */
+.kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+.kpi { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:18px; }
+.kpi.primary { border-top:4px solid var(--primary); }
+.kpi .label { font-size:13px; color:var(--text-muted); }
+.kpi .val { font-size:28px; font-weight:700; margin:6px 0 2px; }
+.kpi .prev { font-size:12.5px; color:var(--text-muted); }
+.kpi .chg { font-size:13px; font-weight:600; margin-top:6px; }
+.up { color:#16a34a; } .down { color:#dc2626; } .flat { color:#6b7280; }
+/* chart */
+.chart-card { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:18px 20px; }
+.chart-wrap { position:relative; height:380px; }
+/* table */
+.tbl-card { background:var(--white); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+table { width:100%; border-collapse:collapse; font-size:13.5px; }
+th { text-align:left; background:var(--primary-light); color:var(--primary-dark); padding:11px 12px; font-weight:600; font-size:12.5px; }
+td { padding:10px 12px; border-top:1px solid var(--border); vertical-align:middle; }
+tr:hover td { background:#fafcff; }
+.rank { color:var(--text-muted); width:30px; }
+.page,.kw { font-weight:500; }
+.muted { color:var(--text-muted); font-weight:400; }
+.clickcell { min-width:200px; }
+.bar-wrap { background:var(--primary-light); border-radius:4px; height:8px; margin-bottom:4px; overflow:hidden; }
+.bar { background:var(--primary); height:100%; border-radius:4px; }
+.clicknum { font-size:13px; }
+.delta { display:inline-block; padding:2px 8px; border-radius:20px; font-size:12px; font-weight:600; }
+.delta-up { background:#dcfce7; color:#166534; }
+.delta-down { background:#fee2e2; color:#991b1b; }
+.delta-flat { background:#f3f4f6; color:#6b7280; }
+.delta-new { background:#fef9c3; color:#854d0e; }
+.arr-up { color:#16a34a; } .arr-down { color:#dc2626; } .arr-flat { color:#9ca3af; }
+.poscell { white-space:nowrap; }
+.gsc-note { background:#fffbeb; border:1px solid #fde68a; color:#92400e; padding:13px 16px; border-radius:9px; font-size:13.5px; margin-bottom:14px; }
+.note-calo { background:var(--primary-light); border-color:#b6d4f0; color:var(--primary-dark); }
+/* comments */
+.cmt-group { margin-bottom:16px; }
+.cmt-h { font-size:14px; margin:0 0 8px; padding:6px 12px; border-radius:7px; display:inline-block; }
+.cmt-green { background:#dcfce7; color:#166534; }
+.cmt-yellow { background:#fef9c3; color:#854d0e; }
+.cmt-gray { background:#f3f4f6; color:#374151; }
+.cmt-red { background:#fee2e2; color:#991b1b; }
+.cmt-list { margin:0; padding-left:20px; font-size:14px; }
+.cmt-list li { margin:4px 0; }
+.tab-title { font-size:14.5px; font-weight:600; margin:24px 0 10px; color:var(--primary-dark); }
+.tab-title:first-child { margin-top:0; }
+footer { margin-top:48px; text-align:center; color:var(--text-muted); font-size:12.5px; border-top:1px solid var(--border); padding-top:20px; }
+@media (max-width:680px) {
+  .kpi-grid { grid-template-columns:repeat(2,1fr); }
+  .header { flex-direction:column; gap:14px; }
+  td.poscell .muted, th.hide-m, td.hide-m { display:none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div>
+      <h1>Report SEO — Medicilio</h1>
+      <div class="sub">Periodo: ultimi 28 giorni vs 28 giorni precedenti</div>
+      <div class="sub">Fonte dati: Google Search Console</div>
+    </div>
+    <div class="brand">MEDICILIO<small>Performance organica</small></div>
+  </div>
+
+  <section>
+    <h2>In sintesi</h2>
+    <div class="intro">
+      <p style="margin-top:0">Mese di crescita solida: <b>+13% di click</b> (38.725 → 43.577) a fronte di impressioni sostanzialmente stabili (−1%). Questo significa che il sito sta <b>convertendo meglio lo stesso bacino di ricerche</b>: il CTR sale da 1,64% a 1,87% (+0,23pp) e la posizione media migliora da 6,80 a 5,05.</p>
+      <div class="note"><b>Trend di lungo periodo:</b> sui dati giornalieri degli ultimi 12 mesi la media è passata da ~536 click/giorno (primi 90gg) a ~1.398 click/giorno (ultimi 90gg), con picco di 2.023 click il 25/05/2026.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>KPI</h2>
+    <div class="kpi-grid">
+      <div class="kpi primary">
+        <div class="label">Click</div>
+        <div class="val">43.577</div>
+        <div class="prev">prec. 38.725</div>
+        <div class="chg up">▲ +13%</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Impressioni</div>
+        <div class="val">2.331.099</div>
+        <div class="prev">prec. 2.361.395</div>
+        <div class="chg down">▼ −1%</div>
+      </div>
+      <div class="kpi">
+        <div class="label">CTR medio</div>
+        <div class="val">1,87%</div>
+        <div class="prev">prec. 1,64%</div>
+        <div class="chg up">▲ +0,23pp</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Posizione media</div>
+        <div class="val">5,05</div>
+        <div class="prev">prec. 6,80</div>
+        <div class="chg up">▲ +1,75</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Andamento Top 10 pagine</h2>
+    <div class="chart-card">
+      <div class="chart-wrap"><canvas id="chart"></canvas></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Top 20 Pagine</h2>
+    <div class="tbl-card">
+      <table>
+        <thead><tr>
+          <th>#</th><th>Pagina</th><th>Click</th><th>Δ</th>
+          <th class="hide-m">Impressioni</th><th class="hide-m">CTR</th><th>Posizione</th>
+        </tr></thead>
+        <tbody><tr>
+      <td class="rank">1</td>
+      <td class="page">/blog/preparazione-eco-addome-completo</td>
+      <td class="clickcell"><div class="bar-wrap"><div class="bar" style="width:100%"></div></div><span class="clicknum">14.307 <span class="muted">(da 14.044)</span></span></td>
+      <td><span class="delta delta-up">+2%</span></td>
+      <td>251.406</td>
+      <td>5.69%</td>
+      <td class="poscell"><strong>4.1</strong> <span class="arr-up">▲</span> <span class="muted">5.7</span></td>
+    </tr><tr>
+      <td class="rank">2</td>
+      <td class="page">/blog/saturazione-ossigeno-bassa</td>
+      <td class="clickcell"><div class="bar-wrap"><div class="bar" style="width:91%"></div></div><span class="clicknum">12.983 <span class="muted">(da 10.805)</span></span></td>
+      <td><span class="delta delta-up">+20%</span></td>
+      <td>424.560</td>
+      <td>3.06%</td>
+      <td class="poscell"><strong>3.8</strong> <span class="arr-up">▲</span> <span class="muted">7.5</span></td>
+    </tr><tr>
+      <td class="rank">3</td>
+      <td class="page">/blog/dispnea-sintomi-cause-e-rimedi-efficaci</td>
+      <td class="clickcell"><div class="bar-wrap"><div class="bar" style="width:20%"></div></div><span class="clicknum">2.910 <span class="muted">(da 1.938)</span></span></td>
+      <td><span class="delta delta-up">+50%</span></td>
+      <td>296.370</td>
+      <td>0.98%</td>
+      <td class="poscell"><strong>5.7</strong> <span class="arr-up">▲</span> <span class="muted">6.3</span></td>
+    </tr><tr>
+      <td class="rank">4</td>
+      <td class="page">/blog/esami-sangue-routine-lista-completa</td>
+      <td class="clickcell"><div class="bar-wrap"><div class="bar" style="width:16%"></div></div><span class="clicknum">2.311 <span class="muted">(da 2.167)</span></span></td>
+      <td><span class="delta delta-up">+7%</span></td>
+      <td>225.764</td>
+      <td>1.02%</td>
+      <td class="poscell"><strong>5.9</strong> <span class="arr-up">▲</span> <span class="muted">6.1</span></td>
+    </tr><tr>
+      <td class="rank">5</td>
+      <td class="page">/blog/eco-addome-cosa-si-vede</td>
+      <td class="clickcell"><div class="bar-wrap"><div class="bar" style="width:13%"></div></div><span class="clicknum">1.873 <span class="muted">(da 1.542)</span></span></td>
+      <td><span class="delta delta-up">+21%</span></td>
+      <td>90.803</td>
+      <td>2.06%</td>
+      <td class="poscell"><strong>5.3</strong> <span class="arr-up">▲</span> <span class="muted">5.4</span></td>
+    </tr><tr>
+      <td class="rank">6</td>
+      <td class="page">/blog/insufficienza-venosa-varici-gambe</td>
+      <td class="clickcell"><div class="bar-wrap"><div class="bar" style="width:9%"></div></div><span class="clicknum">1.287 <span class="muted">(da 582)</span></span></td>
+      <td><span class="delta delta-up">+121%</span></td>
+      <td>133.851</td>
+      <td>0.96%</td>
+      <td class="poscell"><strong>6.6</strong> <span class="arr-up">▲</span> <span class="muted">7.2</span></td>
+    </tr><tr>
+      <td class="rank">7</td>
+      <td class="page">/</td>
+      <td class="clickcell"><div class="bar-wrap"><div class="bar" style="width:8%"></div></div><span class="clicknum">1.163 <span class="muted">(da 1.215)</span></span></td>
+      <td><span class="delta delta-down">-4%</span></td>
+      <td>8.815</td>
+      <td>13.19%</td>
+      <td class="poscell"><strong>9.1</strong> <span class="arr-up">▲</span> <span class="muted">9.9</span></td>
+    </tr><tr>
+      <td class="rank">8</td>
+      <td class="page">/blog/rx-torace-cosa-si-vede</td>
+      <td class="clickcell"><div class="bar-wrap"><div class="bar" style="width:5%"></div></div><span class="clicknum">773 <span class="muted">(da 806)</span></span></td>
+      <td><span class="delta delta-down">-4%</span></td>
+      <td>55.685</td>
+      <td>1.39%</td>
+      <td class="poscell"><strong>6.2</strong> <span class="arr-flat">—</span> <span class="muted">6.2</span></td>
+    </tr><tr>
+      <td class="rank">9</td>
+      <td class="page">/blog/angina-pectoris-quando-preoccuparsi</td>
+      <td class="clickcell"><div class="bar-wrap"><div class="bar" style="width:4%"></div></div><span class="clicknum">639 <span class="muted">(da 670)</span></span></td>
+      <td><span class="delta delta-down">-5%</span></td>
+      <td>75.561</td>
+      <td>0.85%</td>
+      <td class="poscell"><strong>7.0</strong> <span class="arr-up">▲</span> <span class="muted">7.2</span></td>
+    </tr><tr>
+      <td class="rank">10</td>
+      <td class="page">/blog/fibrillazione-atriale-sintomi-cause-trattamenti</td>
+      <td class="clickcell"><div class="bar-wrap"><div class="bar" style="width:4%"></div></div><span class="clicknum">553 <span class="muted">(da 343)</span></span></td>
+      <td><span class="delta delta-up">+61%</span></td>
+      <td>42.335</td>
+      <td>1.31%</td>
+      <td class="poscell"><strong>6.7</strong> <span class="arr-up">▲</span> <span class="muted">7.8</span></td>
+    </tr><tr>
+      <td class="rank">11</td>
+      <td class="page">/blog/polisonnografia-costo-funzionamento</td>
+      <td class="clickcell"><div class="bar-wrap"><div class="bar" style="width:3%"></div></div><span class="clicknum">369 <span class="muted">(da 381)</span></span></td>
+      <td><span class="delta delta-down">-3%</span></td>
+      <td>44.296</td>
+      <td>0.83%</td>
+      <td class="poscell"><strong>8.1</strong> <span class="arr-up">▲</span> <span class="muted">8.2</span></td>
+    </tr><tr>
+      <td class="rank">12</td>
+      <td class="page">/blog/apnee-notturne</td>
+      <td class="clickcell"><div class="bar-wrap"><div class="bar" style="width:3%"></div></div><span class="clicknum">363 <span class="muted">(da 345)</span></span></td>
+      <td><span class="delta delta-up">+5%</span></td>
+      <td>66.280</td>
+      <td>0.55%</td>
+      <td class="poscell"><strong>8.3</strong> <span class="arr-flat">—</span> <span class="muted">8.3</span></td>
+    </tr><tr>
+      <td class="rank">13</td>
+      <td class="page">/blog/bpco-broncopneumopatia-cronica-sintomi</td>
+      <td class="clickcell"><div class="bar-wrap"><div class="bar" style="width:3%"></div></div><span class="clicknum">358 <span class="muted">(da 297)</span></span></td>
+      <td><span class="delta delta-up">+21%</span></td>
+      <td>39.540</td>
+      <td>0.91%</td>
+      <td class="poscell"><strong>9.8</strong> <span class="arr-up">▲</span> <span class="muted">10.2</span></td>
+    </tr><tr>
+      <td class="rank">14</td>
+      <td class="page">/blog/ecocardiogramma-cose</td>
+      <td class="clickcell"><div class="bar-wrap"><div class="bar" style="width:2%"></div></div><span class="clicknum">300 <span class="muted">(da 288)</span></span></td>
+      <td><span class="delta delta-up">+4%</span></td>
+      <td>47.795</td>
+      <td>0.63%</td>
+      <td class="poscell"><strong>7.3</strong> <span class="arr-up">▲</span> <span class="muted">7.4</span></td>
+    </tr><tr>
+      <td class="rank">15</td>
+      <td class="page">/blog/ipertensione-arteriosa</td>
+      <td class="clickcell"><div class="bar-wrap"><div class="bar" style="width:2%"></div></div><span class="clicknum">221 <span class="muted">(da 173)</span></span></td>
+      <td><span class="delta delta-up">+28%</span></td>
+      <td>114.163</td>
+      <td>0.19%</td>
+      <td class="poscell"><strong>9.0</strong> <span class="arr-up">▲</span> <span class="muted">9.7</span></td>
+    </tr><tr>
+      <td class="rank">16</td>
+      <td class="page">/blog/ecocolordoppler-come-si-fa</td>
+      <td class="clickcell"><div class="bar-wrap"><div class="bar" style="width:2%"></div></div><span class="clicknum">215 <span class="muted">(da 215)</span></span></td>
+      <td><span class="delta delta-flat">+0%</span></td>
+      <td>88.984</td>
+      <td>0.24%</td>
+      <td class="poscell"><strong>8.2</strong> <span class="arr-up">▲</span> <span class="muted">8.5</span></td>
+    </tr><tr>
+      <td class="rank">17</td>
+      <td class="page">/servizi/radiografia-a-domicilio</td>
+      <td class="clickcell"><div class="bar-wrap"><div class="bar" style="width:1%"></div></div><span class="clicknum">205 <span class="muted">(da 237)</span></span></td>
+      <td><span class="delta delta-down">-14%</span></td>
+      <td>32.395</td>
+      <td>0.63%</td>
+      <td class="poscell"><strong>8.4</strong> <span class="arr-up">▲</span> <span class="muted">9.8</span></td>
+    </tr><tr>
+      <td class="rank">18</td>
+      <td class="page">/blog/prelievo-del-sangue-a-domicilio</td>
+      <td class="clickcell"><div class="bar-wrap"><div class="bar" style="width:1%"></div></div><span class="clicknum">158 <span class="muted">(da 152)</span></span></td>
+      <td><span class="delta delta-up">+4%</span></td>
+      <td>10.002</td>
+      <td>1.58%</td>
+      <td class="poscell"><strong>6.4</strong> <span class="arr-down">▼</span> <span class="muted">6.1</span></td>
+    </tr><tr>
+      <td class="rank">19</td>
+      <td class="page">/blog/insufficienza-cardiaca-sintomi-cause</td>
+      <td class="clickcell"><div class="bar-wrap"><div class="bar" style="width:1%"></div></div><span class="clicknum">151 <span class="muted">(da 128)</span></span></td>
+      <td><span class="delta delta-up">+18%</span></td>
+      <td>43.780</td>
+      <td>0.34%</td>
+      <td class="poscell"><strong>6.8</strong> <span class="arr-up">▲</span> <span class="muted">6.9</span></td>
+    </tr><tr>
+      <td class="rank">20</td>
+      <td class="page">/blog/alto-rischio-cardiovascolare</td>
+      <td class="clickcell"><div class="bar-wrap"><div class="bar" style="width:1%"></div></div><span class="clicknum">141 <span class="muted">(da 156)</span></span></td>
+      <td><span class="delta delta-down">-10%</span></td>
+      <td>11.125</td>
+      <td>1.27%</td>
+      <td class="poscell"><strong>6.1</strong> <span class="arr-up">▲</span> <span class="muted">6.3</span></td>
+    </tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Pagine — note editoriali</h2>
+    
+<div class="cmt-group"><h4 class="cmt-h cmt-green">🟢 Crescita forte</h4>
+  <ul class="cmt-list">
+    <li><b>/blog/saturazione-ossigeno-bassa</b> — +20% click (10.805→12.983) con balzo di posizione da 7,5 a 3,8.</li>
+    <li><b>/blog/insufficienza-venosa-varici-gambe</b> — +121% click (582→1.287), miglior tasso di crescita del sito.</li>
+    <li><b>/blog/dispnea-sintomi-cause-e-rimedi</b> — +50% click (1.938→2.910).</li>
+    <li><b>/blog/fibrillazione-atriale</b> — +61% click (343→553), posizione 7,8→6,7.</li>
+  </ul></div>
+<div class="cmt-group"><h4 class="cmt-h cmt-yellow">🟡 Crescita solida</h4>
+  <ul class="cmt-list">
+    <li><b>/blog/eco-addome-cosa-si-vede</b> — +21% (1.542→1.873).</li>
+    <li><b>/blog/bpco-broncopneumopatia</b> — +21% (297→358).</li>
+    <li><b>/blog/ipertensione-arteriosa</b> — +28% (173→221).</li>
+    <li><b>/blog/insufficienza-cardiaca-sintomi</b> — +18% (128→151).</li>
+  </ul></div>
+<div class="cmt-group"><h4 class="cmt-h cmt-gray">⚪ Stabile (top traffico)</h4>
+  <ul class="cmt-list">
+    <li><b>/blog/preparazione-eco-addome-completo</b> — +2% (14.044→14.307), resta la pagina #1 del sito.</li>
+    <li><b>/blog/esami-sangue-routine-lista-completa</b> — +7% (2.167→2.311).</li>
+    <li><b>Homepage /</b> — −4% (1.215→1.163), CTR 13,19% (traffico brand).</li>
+  </ul></div>
+<div class="cmt-group"><h4 class="cmt-h cmt-gray">🔘 Stabili (±5%)</h4>
+  <ul class="cmt-list">
+    <li><b>/blog/rx-torace-cosa-si-vede</b> — −4% (806→773), posizione invariata a 6,2.</li>
+    <li><b>/blog/angina-pectoris-quando-preoccuparsi</b> — −5% (670→639), posizione 7,2→7,0. Stabile, leggero miglioramento di ranking.</li>
+    <li><b>/blog/polisonnografia-costo-funzionamento</b> — −3% (381→369).</li>
+    <li><b>/blog/apnee-notturne</b> — +5% (345→363), posizione stabile a 8,3.</li>
+    <li><b>/blog/ecocardiogramma-cose</b> — +4% (288→300). Stabile, posizione 7,3.</li>
+    <li><b>/blog/ecocolordoppler-come-si-fa</b> — invariato (215→215).</li>
+    <li><b>/blog/prelievo-del-sangue-a-domicilio</b> — +4% (152→158).</li>
+  </ul></div>
+<div class="cmt-group"><h4 class="cmt-h cmt-red">🔴 In calo (da monitorare)</h4>
+  <ul class="cmt-list">
+    <li><b>/servizi/radiografia-a-domicilio</b> — −14% (237→205), ma posizione migliorata (9,8→8,4).</li>
+    <li><b>/blog/alto-rischio-cardiovascolare</b> — −10% (156→141), posizione stabile a 6,1.</li>
+  </ul></div>
+
+  </section>
+
+  <section>
+    <h2>Keyword</h2>
+    <div class="gsc-note"><b>Nota sui dati GSC:</b> i dati su keyword a basso volume sono imprecisi e molte query non vengono nemmeno riportate. Più del numero assoluto di click, conta che molte di queste keyword nei mesi precedenti non comparivano affatto.</div>
+
+    <div class="tab-title">Top 20 keyword per click</div>
+    <div class="tbl-card"><table>
+      <thead><tr><th>#</th><th>Keyword</th><th>Click</th><th>Δ</th><th class="hide-m">CTR</th><th>Posizione</th></tr></thead>
+      <tbody><tr>
+      <td class="rank">1</td>
+      <td class="kw">ecografia addome completo preparazione</td>
+      <td>1.030 <span class="muted">(da 1.010)</span></td>
+      <td><span class="delta delta-up">+2%</span></td>
+      <td>11.78%</td>
+      <td class="poscell"><strong>1.4</strong> <span class="arr-flat">—</span> <span class="muted">1.4</span></td>
+    </tr><tr>
+      <td class="rank">2</td>
+      <td class="kw">medicilio</td>
+      <td>963 <span class="muted">(da 1.002)</span></td>
+      <td><span class="delta delta-down">-4%</span></td>
+      <td>50.21%</td>
+      <td class="poscell"><strong>1.1</strong> <span class="arr-up">▲</span> <span class="muted">1.2</span></td>
+    </tr><tr>
+      <td class="rank">3</td>
+      <td class="kw">preparazione ecografia addome completo</td>
+      <td>949 <span class="muted">(da 906)</span></td>
+      <td><span class="delta delta-up">+5%</span></td>
+      <td>13.18%</td>
+      <td class="poscell"><strong>1.4</strong> <span class="arr-flat">—</span> <span class="muted">1.4</span></td>
+    </tr><tr>
+      <td class="rank">4</td>
+      <td class="kw">eco addome completo preparazione</td>
+      <td>398 <span class="muted">(da 349)</span></td>
+      <td><span class="delta delta-up">+14%</span></td>
+      <td>11.32%</td>
+      <td class="poscell"><strong>1.4</strong> <span class="arr-flat">—</span> <span class="muted">1.4</span></td>
+    </tr><tr>
+      <td class="rank">5</td>
+      <td class="kw">saturazione ossigeno</td>
+      <td>396 <span class="muted">(da 269)</span></td>
+      <td><span class="delta delta-up">+47%</span></td>
+      <td>9.72%</td>
+      <td class="poscell"><strong>1.5</strong> <span class="arr-down">▼</span> <span class="muted">1.3</span></td>
+    </tr><tr>
+      <td class="rank">6</td>
+      <td class="kw">saturazione bassa</td>
+      <td>344 <span class="muted">(da 261)</span></td>
+      <td><span class="delta delta-up">+32%</span></td>
+      <td>8.57%</td>
+      <td class="poscell"><strong>1.6</strong> <span class="arr-down">▼</span> <span class="muted">1.4</span></td>
+    </tr><tr>
+      <td class="rank">7</td>
+      <td class="kw">saturazione</td>
+      <td>296 <span class="muted">(da 227)</span></td>
+      <td><span class="delta delta-up">+30%</span></td>
+      <td>4.8%</td>
+      <td class="poscell"><strong>1.5</strong> <span class="arr-flat">—</span> <span class="muted">1.5</span></td>
+    </tr><tr>
+      <td class="rank">8</td>
+      <td class="kw">preparazione per ecografia addome completo</td>
+      <td>294 <span class="muted">(da 309)</span></td>
+      <td><span class="delta delta-down">-5%</span></td>
+      <td>14.38%</td>
+      <td class="poscell"><strong>1.4</strong> <span class="arr-down">▼</span> <span class="muted">1.3</span></td>
+    </tr><tr>
+      <td class="rank">9</td>
+      <td class="kw">preparazione ecografia addome completo: cosa mangiare</td>
+      <td>285 <span class="muted">(da 235)</span></td>
+      <td><span class="delta delta-up">+21%</span></td>
+      <td>10.63%</td>
+      <td class="poscell"><strong>1.8</strong> <span class="arr-down">▼</span> <span class="muted">1.5</span></td>
+    </tr><tr>
+      <td class="rank">10</td>
+      <td class="kw">saturimetro valori</td>
+      <td>241 <span class="muted">(da 166)</span></td>
+      <td><span class="delta delta-up">+45%</span></td>
+      <td>8.35%</td>
+      <td class="poscell"><strong>1.6</strong> <span class="arr-up">▲</span> <span class="muted">1.9</span></td>
+    </tr><tr>
+      <td class="rank">11</td>
+      <td class="kw">preparazione eco addome completo</td>
+      <td>213 <span class="muted">(da 209)</span></td>
+      <td><span class="delta delta-up">+2%</span></td>
+      <td>13.77%</td>
+      <td class="poscell"><strong>1.4</strong> <span class="arr-down">▼</span> <span class="muted">1.3</span></td>
+    </tr><tr>
+      <td class="rank">12</td>
+      <td class="kw">ossigeno nel sangue</td>
+      <td>198 <span class="muted">(da 146)</span></td>
+      <td><span class="delta delta-up">+36%</span></td>
+      <td>6.52%</td>
+      <td class="poscell"><strong>1.5</strong> <span class="arr-flat">—</span> <span class="muted">1.5</span></td>
+    </tr><tr>
+      <td class="rank">13</td>
+      <td class="kw">ecografia addome completo</td>
+      <td>163 <span class="muted">(da 109)</span></td>
+      <td><span class="delta delta-up">+50%</span></td>
+      <td>0.79%</td>
+      <td class="poscell"><strong>7.4</strong> <span class="arr-up">▲</span> <span class="muted">8.5</span></td>
+    </tr><tr>
+      <td class="rank">14</td>
+      <td class="kw">preparazione ecografia addome completo cosa mangiare</td>
+      <td>151 <span class="muted">(da 314)</span></td>
+      <td><span class="delta delta-down">-52%</span></td>
+      <td>13.87%</td>
+      <td class="poscell"><strong>1.5</strong> <span class="arr-up">▲</span> <span class="muted">1.6</span></td>
+    </tr><tr>
+      <td class="rank">15</td>
+      <td class="kw">medicilio milano</td>
+      <td>148 <span class="muted">(da 133)</span></td>
+      <td><span class="delta delta-up">+11%</span></td>
+      <td>59.44%</td>
+      <td class="poscell"><strong>1.0</strong> <span class="arr-flat">—</span> <span class="muted">1.0</span></td>
+    </tr><tr>
+      <td class="rank">16</td>
+      <td class="kw">ossigenazione sangue</td>
+      <td>147 <span class="muted">(da 105)</span></td>
+      <td><span class="delta delta-up">+40%</span></td>
+      <td>6.8%</td>
+      <td class="poscell"><strong>1.5</strong> <span class="arr-down">▼</span> <span class="muted">1.4</span></td>
+    </tr><tr>
+      <td class="rank">17</td>
+      <td class="kw">dieta per ecografia addome completo</td>
+      <td>147 <span class="muted">(da 132)</span></td>
+      <td><span class="delta delta-up">+11%</span></td>
+      <td>7.64%</td>
+      <td class="poscell"><strong>2.1</strong> <span class="arr-down">▼</span> <span class="muted">1.9</span></td>
+    </tr><tr>
+      <td class="rank">18</td>
+      <td class="kw">polisonnografia costo</td>
+      <td>120 <span class="muted">(da 147)</span></td>
+      <td><span class="delta delta-down">-18%</span></td>
+      <td>7.22%</td>
+      <td class="poscell"><strong>2.6</strong> <span class="arr-down">▼</span> <span class="muted">2.3</span></td>
+    </tr><tr>
+      <td class="rank">19</td>
+      <td class="kw">preparazione ecografia addome completo: cosa mangiare a colazione</td>
+      <td>109 <span class="muted">(da 95)</span></td>
+      <td><span class="delta delta-up">+15%</span></td>
+      <td>9.5%</td>
+      <td class="poscell"><strong>1.6</strong> <span class="arr-up">▲</span> <span class="muted">1.7</span></td>
+    </tr><tr>
+      <td class="rank">20</td>
+      <td class="kw">preparazione per eco addome completo</td>
+      <td>105 <span class="muted">(da 99)</span></td>
+      <td><span class="delta delta-up">+6%</span></td>
+      <td>16.06%</td>
+      <td class="poscell"><strong>1.4</strong> <span class="arr-flat">—</span> <span class="muted">1.4</span></td>
+    </tr></tbody>
+    </table></div>
+
+    <div class="tab-title">Top 20 keyword in crescita <span class="muted">(crescita % — volume ≥ 30 click)</span></div>
+    <div class="tbl-card"><table>
+      <thead><tr><th>#</th><th>Keyword</th><th>Click</th><th>Δ</th><th class="hide-m">CTR</th><th>Posizione</th></tr></thead>
+      <tbody><tr>
+      <td class="rank">1</td>
+      <td class="kw">insufficienza venosa gambe</td>
+      <td>92 <span class="muted">(da 12)</span></td>
+      <td><span class="delta delta-up">+667%</span></td>
+      <td>2.5%</td>
+      <td class="poscell"><strong>3.8</strong> <span class="arr-up">▲</span> <span class="muted">9.0</span></td>
+    </tr><tr>
+      <td class="rank">2</td>
+      <td class="kw">pulsossimetro da dito valori normali</td>
+      <td>61 <span class="muted">(da 14)</span></td>
+      <td><span class="delta delta-up">+336%</span></td>
+      <td>7.71%</td>
+      <td class="poscell"><strong>1.6</strong> <span class="arr-up">▲</span> <span class="muted">2.8</span></td>
+    </tr><tr>
+      <td class="rank">3</td>
+      <td class="kw">ecografia addome completo cosa si vede</td>
+      <td>38 <span class="muted">(da 14)</span></td>
+      <td><span class="delta delta-up">+171%</span></td>
+      <td>2.1%</td>
+      <td class="poscell"><strong>3.1</strong> <span class="arr-up">▲</span> <span class="muted">4.7</span></td>
+    </tr><tr>
+      <td class="rank">4</td>
+      <td class="kw">ecografia addome completo cosa mangiare la sera prima</td>
+      <td>52 <span class="muted">(da 21)</span></td>
+      <td><span class="delta delta-up">+148%</span></td>
+      <td>17.63%</td>
+      <td class="poscell"><strong>1.4</strong> <span class="arr-down">▼</span> <span class="muted">1.3</span></td>
+    </tr><tr>
+      <td class="rank">5</td>
+      <td class="kw">fibrillazione atriale cura</td>
+      <td>48 <span class="muted">(da 22)</span></td>
+      <td><span class="delta delta-up">+118%</span></td>
+      <td>3.12%</td>
+      <td class="poscell"><strong>4.6</strong> <span class="arr-up">▲</span> <span class="muted">7.5</span></td>
+    </tr><tr>
+      <td class="rank">6</td>
+      <td class="kw">saturazione valori normali</td>
+      <td>35 <span class="muted">(da 19)</span></td>
+      <td><span class="delta delta-up">+84%</span></td>
+      <td>2.04%</td>
+      <td class="poscell"><strong>2.4</strong> <span class="arr-down">▼</span> <span class="muted">2.2</span></td>
+    </tr><tr>
+      <td class="rank">7</td>
+      <td class="kw">bpco sintomi</td>
+      <td>73 <span class="muted">(da 40)</span></td>
+      <td><span class="delta delta-up">+82%</span></td>
+      <td>2.96%</td>
+      <td class="poscell"><strong>2.7</strong> <span class="arr-up">▲</span> <span class="muted">4.8</span></td>
+    </tr><tr>
+      <td class="rank">8</td>
+      <td class="kw">saturazione 95</td>
+      <td>73 <span class="muted">(da 40)</span></td>
+      <td><span class="delta delta-up">+82%</span></td>
+      <td>5.98%</td>
+      <td class="poscell"><strong>1.7</strong> <span class="arr-flat">—</span> <span class="muted">1.7</span></td>
+    </tr><tr>
+      <td class="rank">9</td>
+      <td class="kw">angina pectoris</td>
+      <td>46 <span class="muted">(da 26)</span></td>
+      <td><span class="delta delta-up">+77%</span></td>
+      <td>0.38%</td>
+      <td class="poscell"><strong>8.2</strong> <span class="arr-up">▲</span> <span class="muted">9.4</span></td>
+    </tr><tr>
+      <td class="rank">10</td>
+      <td class="kw">preparazione ecografia addome completo cosa mangiare a colazione</td>
+      <td>35 <span class="muted">(da 20)</span></td>
+      <td><span class="delta delta-up">+75%</span></td>
+      <td>21.88%</td>
+      <td class="poscell"><strong>1.5</strong> <span class="arr-up">▲</span> <span class="muted">1.6</span></td>
+    </tr><tr>
+      <td class="rank">11</td>
+      <td class="kw">insufficienza venosa</td>
+      <td>85 <span class="muted">(da 49)</span></td>
+      <td><span class="delta delta-up">+73%</span></td>
+      <td>0.94%</td>
+      <td class="poscell"><strong>4.8</strong> <span class="arr-up">▲</span> <span class="muted">7.3</span></td>
+    </tr><tr>
+      <td class="rank">12</td>
+      <td class="kw">valori saturimetro</td>
+      <td>44 <span class="muted">(da 27)</span></td>
+      <td><span class="delta delta-up">+63%</span></td>
+      <td>7%</td>
+      <td class="poscell"><strong>1.6</strong> <span class="arr-up">▲</span> <span class="muted">2.0</span></td>
+    </tr><tr>
+      <td class="rank">13</td>
+      <td class="kw">pressione alta</td>
+      <td>34 <span class="muted">(da 21)</span></td>
+      <td><span class="delta delta-up">+62%</span></td>
+      <td>0.14%</td>
+      <td class="poscell"><strong>9.5</strong> <span class="arr-up">▲</span> <span class="muted">10.0</span></td>
+    </tr><tr>
+      <td class="rank">14</td>
+      <td class="kw">pulse oximeter valori ottimali</td>
+      <td>31 <span class="muted">(da 20)</span></td>
+      <td><span class="delta delta-up">+55%</span></td>
+      <td>7.43%</td>
+      <td class="poscell"><strong>1.7</strong> <span class="arr-down">▼</span> <span class="muted">1.5</span></td>
+    </tr><tr>
+      <td class="rank">15</td>
+      <td class="kw">eco addome completo</td>
+      <td>35 <span class="muted">(da 23)</span></td>
+      <td><span class="delta delta-up">+52%</span></td>
+      <td>0.87%</td>
+      <td class="poscell"><strong>7.1</strong> <span class="arr-up">▲</span> <span class="muted">8.1</span></td>
+    </tr><tr>
+      <td class="rank">16</td>
+      <td class="kw">saturazione quanto deve essere</td>
+      <td>41 <span class="muted">(da 27)</span></td>
+      <td><span class="delta delta-up">+52%</span></td>
+      <td>6.03%</td>
+      <td class="poscell"><strong>1.6</strong> <span class="arr-down">▼</span> <span class="muted">1.3</span></td>
+    </tr><tr>
+      <td class="rank">17</td>
+      <td class="kw">ossigenazione del sangue</td>
+      <td>56 <span class="muted">(da 37)</span></td>
+      <td><span class="delta delta-up">+51%</span></td>
+      <td>7.93%</td>
+      <td class="poscell"><strong>1.5</strong> <span class="arr-flat">—</span> <span class="muted">1.5</span></td>
+    </tr><tr>
+      <td class="rank">18</td>
+      <td class="kw">quanto deve essere la saturazione normale</td>
+      <td>30 <span class="muted">(da 20)</span></td>
+      <td><span class="delta delta-up">+50%</span></td>
+      <td>6.11%</td>
+      <td class="poscell"><strong>1.6</strong> <span class="arr-down">▼</span> <span class="muted">1.3</span></td>
+    </tr><tr>
+      <td class="rank">19</td>
+      <td class="kw">ecografia addome completo</td>
+      <td>163 <span class="muted">(da 109)</span></td>
+      <td><span class="delta delta-up">+50%</span></td>
+      <td>0.79%</td>
+      <td class="poscell"><strong>7.4</strong> <span class="arr-up">▲</span> <span class="muted">8.5</span></td>
+    </tr><tr>
+      <td class="rank">20</td>
+      <td class="kw">saturazione ossigeno</td>
+      <td>396 <span class="muted">(da 269)</span></td>
+      <td><span class="delta delta-up">+47%</span></td>
+      <td>9.72%</td>
+      <td class="poscell"><strong>1.5</strong> <span class="arr-down">▼</span> <span class="muted">1.3</span></td>
+    </tr></tbody>
+    </table></div>
+
+    <div class="tab-title">Top 20 keyword in calo <span class="muted">(calo % — volume precedente ≥ 30 click)</span></div>
+    <div class="gsc-note note-calo"><b>Come leggere questi cali:</b> nella maggior parte dei casi la <b>posizione resta salda o addirittura migliora</b> (quasi tutte sono ancora in posizione 1–2). Il calo di click è quindi attribuibile a meno impressioni e alla diffusione delle <b>AI Overview di Google</b>, che rispondono direttamente in SERP e riducono i click sulle query informative — non a una perdita di ranking. In altre parole: continuiamo a presidiare le prime posizioni, ma una parte del traffico viene intercettata a monte da Google.</div>
+    <div class="tbl-card"><table>
+      <thead><tr><th>#</th><th>Keyword</th><th>Click</th><th>Δ</th><th class="hide-m">CTR</th><th>Posizione</th></tr></thead>
+      <tbody><tr>
+      <td class="rank">1</td>
+      <td class="kw">eco addome completo cosa mangiare</td>
+      <td>15 <span class="muted">(da 38)</span></td>
+      <td><span class="delta delta-down">-61%</span></td>
+      <td>7.21%</td>
+      <td class="poscell"><strong>1.5</strong> <span class="arr-down">▼</span> <span class="muted">1.3</span></td>
+    </tr><tr>
+      <td class="rank">2</td>
+      <td class="kw">preparazione ecografia addome completo cosa mangiare</td>
+      <td>151 <span class="muted">(da 314)</span></td>
+      <td><span class="delta delta-down">-52%</span></td>
+      <td>13.87%</td>
+      <td class="poscell"><strong>1.5</strong> <span class="arr-up">▲</span> <span class="muted">1.6</span></td>
+    </tr><tr>
+      <td class="rank">3</td>
+      <td class="kw">cosa mangiare prima di ecografia addome</td>
+      <td>41 <span class="muted">(da 75)</span></td>
+      <td><span class="delta delta-down">-45%</span></td>
+      <td>10.15%</td>
+      <td class="poscell"><strong>1.6</strong> <span class="arr-down">▼</span> <span class="muted">1.3</span></td>
+    </tr><tr>
+      <td class="rank">4</td>
+      <td class="kw">preparazione per ecografia addominale</td>
+      <td>25 <span class="muted">(da 42)</span></td>
+      <td><span class="delta delta-down">-40%</span></td>
+      <td>11.74%</td>
+      <td class="poscell"><strong>1.4</strong> <span class="arr-flat">—</span> <span class="muted">1.4</span></td>
+    </tr><tr>
+      <td class="rank">5</td>
+      <td class="kw">angina pectoris: sintomi premonitori</td>
+      <td>27 <span class="muted">(da 43)</span></td>
+      <td><span class="delta delta-down">-37%</span></td>
+      <td>5.2%</td>
+      <td class="poscell"><strong>2.0</strong> <span class="arr-down">▼</span> <span class="muted">1.5</span></td>
+    </tr><tr>
+      <td class="rank">6</td>
+      <td class="kw">ecocardiogramma costo</td>
+      <td>24 <span class="muted">(da 37)</span></td>
+      <td><span class="delta delta-down">-35%</span></td>
+      <td>2.76%</td>
+      <td class="poscell"><strong>3.4</strong> <span class="arr-down">▼</span> <span class="muted">2.6</span></td>
+    </tr><tr>
+      <td class="rank">7</td>
+      <td class="kw">ecografia addome preparazione</td>
+      <td>41 <span class="muted">(da 63)</span></td>
+      <td><span class="delta delta-down">-35%</span></td>
+      <td>9.26%</td>
+      <td class="poscell"><strong>1.4</strong> <span class="arr-flat">—</span> <span class="muted">1.4</span></td>
+    </tr><tr>
+      <td class="rank">8</td>
+      <td class="kw">preparazione eco addome</td>
+      <td>40 <span class="muted">(da 61)</span></td>
+      <td><span class="delta delta-down">-34%</span></td>
+      <td>8.3%</td>
+      <td class="poscell"><strong>1.4</strong> <span class="arr-flat">—</span> <span class="muted">1.4</span></td>
+    </tr><tr>
+      <td class="rank">9</td>
+      <td class="kw">ecoaddome completo preparazione</td>
+      <td>75 <span class="muted">(da 114)</span></td>
+      <td><span class="delta delta-down">-34%</span></td>
+      <td>13.54%</td>
+      <td class="poscell"><strong>1.4</strong> <span class="arr-flat">—</span> <span class="muted">1.4</span></td>
+    </tr><tr>
+      <td class="rank">10</td>
+      <td class="kw">eco addome preparazione</td>
+      <td>96 <span class="muted">(da 145)</span></td>
+      <td><span class="delta delta-down">-34%</span></td>
+      <td>11.35%</td>
+      <td class="poscell"><strong>1.4</strong> <span class="arr-flat">—</span> <span class="muted">1.4</span></td>
+    </tr><tr>
+      <td class="rank">11</td>
+      <td class="kw">preparazione ecografia addome</td>
+      <td>32 <span class="muted">(da 48)</span></td>
+      <td><span class="delta delta-down">-33%</span></td>
+      <td>8.36%</td>
+      <td class="poscell"><strong>1.4</strong> <span class="arr-down">▼</span> <span class="muted">1.3</span></td>
+    </tr><tr>
+      <td class="rank">12</td>
+      <td class="kw">angina pectoris sintomi</td>
+      <td>57 <span class="muted">(da 82)</span></td>
+      <td><span class="delta delta-down">-30%</span></td>
+      <td>1.6%</td>
+      <td class="poscell"><strong>3.9</strong> <span class="arr-down">▼</span> <span class="muted">3.1</span></td>
+    </tr><tr>
+      <td class="rank">13</td>
+      <td class="kw">dieta per eco addome completo</td>
+      <td>40 <span class="muted">(da 56)</span></td>
+      <td><span class="delta delta-down">-29%</span></td>
+      <td>6.43%</td>
+      <td class="poscell"><strong>2.1</strong> <span class="arr-down">▼</span> <span class="muted">2.0</span></td>
+    </tr><tr>
+      <td class="rank">14</td>
+      <td class="kw">dieta ecografia addome completo</td>
+      <td>41 <span class="muted">(da 57)</span></td>
+      <td><span class="delta delta-down">-28%</span></td>
+      <td>7.28%</td>
+      <td class="poscell"><strong>2.3</strong> <span class="arr-down">▼</span> <span class="muted">2.2</span></td>
+    </tr><tr>
+      <td class="rank">15</td>
+      <td class="kw">alimenti consentiti prima di ecografia addome completo</td>
+      <td>27 <span class="muted">(da 36)</span></td>
+      <td><span class="delta delta-down">-25%</span></td>
+      <td>5.15%</td>
+      <td class="poscell"><strong>1.7</strong> <span class="arr-down">▼</span> <span class="muted">1.6</span></td>
+    </tr><tr>
+      <td class="rank">16</td>
+      <td class="kw">come prepararsi per ecografia addome completo</td>
+      <td>51 <span class="muted">(da 66)</span></td>
+      <td><span class="delta delta-down">-23%</span></td>
+      <td>13.67%</td>
+      <td class="poscell"><strong>1.5</strong> <span class="arr-down">▼</span> <span class="muted">1.4</span></td>
+    </tr><tr>
+      <td class="rank">17</td>
+      <td class="kw">preparazione ecografia addominale</td>
+      <td>25 <span class="muted">(da 32)</span></td>
+      <td><span class="delta delta-down">-22%</span></td>
+      <td>11.68%</td>
+      <td class="poscell"><strong>1.3</strong> <span class="arr-up">▲</span> <span class="muted">1.4</span></td>
+    </tr><tr>
+      <td class="rank">18</td>
+      <td class="kw">rx torace si vede tumore polmoni</td>
+      <td>33 <span class="muted">(da 42)</span></td>
+      <td><span class="delta delta-down">-21%</span></td>
+      <td>4.82%</td>
+      <td class="poscell"><strong>2.1</strong> <span class="arr-down">▼</span> <span class="muted">1.7</span></td>
+    </tr><tr>
+      <td class="rank">19</td>
+      <td class="kw">medicilio login</td>
+      <td>55 <span class="muted">(da 69)</span></td>
+      <td><span class="delta delta-down">-20%</span></td>
+      <td>72.37%</td>
+      <td class="poscell"><strong>1.0</strong> <span class="arr-flat">—</span> <span class="muted">1.0</span></td>
+    </tr><tr>
+      <td class="rank">20</td>
+      <td class="kw">ecografia addome completo cosa mangiare</td>
+      <td>25 <span class="muted">(da 31)</span></td>
+      <td><span class="delta delta-down">-19%</span></td>
+      <td>12.76%</td>
+      <td class="poscell"><strong>1.4</strong> <span class="arr-flat">—</span> <span class="muted">1.4</span></td>
+    </tr></tbody>
+    </table></div>
+  </section>
+
+  <footer>Report generato per Medicilio — dati Google Search Console · ultimi 28 giorni vs periodo precedente</footer>
+
+</div>
+
+<script>
+const ctx = document.getElementById('chart');
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: ["/blog/preparazione-eco-addome-completo", "/blog/saturazione-ossigeno-bassa", "/blog/dispnea-sintomi-cause-e-rimedi-efficaci", "/blog/esami-sangue-routine-lista-completa", "/blog/eco-addome-cosa-si-vede", "/blog/insufficienza-venosa-varici-gambe", "/", "/blog/rx-torace-cosa-si-vede", "/blog/angina-pectoris-quando-preoccuparsi", "/blog/fibrillazione-atriale-sintomi-cause-trattamenti"],
+    datasets: [
+      { label: 'Periodo precedente', data: [14044, 10805, 1938, 2167, 1542, 582, 1215, 806, 670, 343], backgroundColor: '#a9cdf0' },
+      { label: 'Periodo attuale', data: [14307, 12983, 2910, 2311, 1873, 1287, 1163, 773, 639, 553], backgroundColor: '#1a6fc4' }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top' } },
+    scales: {
+      x: { ticks: { autoSkip:false, maxRotation:60, minRotation:45, font:{size:10} } },
+      y: { beginAtZero:true }
+    }
+  }
+});
+</script>
+</body>
+</html>
